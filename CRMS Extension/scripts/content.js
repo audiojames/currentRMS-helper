@@ -2072,15 +2072,7 @@ function findClosestLi(element) {
 
 function sayWord(speakWord){
 	if (!muteExtensionSounds){
-		console.log("Speaking: "+speakWord);
-
-		chrome.runtime.sendMessage({action: 'speak', text: speakWord}, response => {
-			if (response?.spoken) {
-				console.log('Speech complete');
-			}
-		});
-
- 
+		console.log("Speech disabled: "+speakWord);
 	}
 }
 

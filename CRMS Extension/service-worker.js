@@ -1,10 +1,15 @@
-const keepAlive = () => setInterval(chrome.runtime.getPlatformInfo, 20e3);
-chrome.runtime.onStartup.addListener(keepAlive);
-keepAlive();
-
-
 var removed = "";
 var iAmScraping = false;
+
+function sendMessageToAllTabs(message) {
+  chrome.tabs.query({}, function(tabs) {
+    if (tabs.length > 0){
+      tabs.forEach(function(tab) {
+        chrome.tabs.sendMessage(tab.id, message, () => {/* swallow error */});
+      });
+    }
+  });
+}
 
 // handler for incoming messages from other js code (like content.js or popup.js)
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -77,13 +82,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   } else if (message.messageType === "availabilityData") {
         iAmScraping = false;
         // Forward the message to Content Script B
-        chrome.tabs.query({}, function(tabs) {
-          if (tabs.length > 0){
-            tabs.forEach(function(tab) {
-                chrome.tabs.sendMessage(tab.id, messag, () => {/* swallow error */});
-            });
-          }
-        });
+        sendMessageToAllTabs(message);
         // now follow up by scraping detail view data
         if (iAmScraping){
           console.log("Request denied as a scrape is already in progress");
@@ -96,95 +95,41 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         // response regarding inactive opps found for global search
         iAmScraping = false;
         // Forward the message to Content Script B
-        chrome.tabs.query({}, function(tabs) {
-          if (tabs.length > 0){
-            tabs.forEach(function(tab) {
-                chrome.tabs.sendMessage(tab.id, message, () => {/* swallow error */});
-            });
-          }
-        });
+        sendMessageToAllTabs(message);
   } else if (message.messageType === "warehouseNotesData") {
         // response regarding scraping of warehouse notes
         iAmScraping = false;
         // Forward the message to Content Script
-        chrome.tabs.query({}, function(tabs) {
-          if (tabs.length > 0){
-            tabs.forEach(function(tab) {
-                chrome.tabs.sendMessage(tab.id, message, () => {/* swallow error */});
-            });
-          }
-        });
+        sendMessageToAllTabs(message);
         
   } else if (message.messageType === "productQtyData") {
       iAmScraping = false;
       // Forward the message to Content Script
-      chrome.tabs.query({}, function(tabs) {
-        if (tabs.length > 0){
-          tabs.forEach(function(tab) {
-              chrome.tabs.sendMessage(tab.id, message, () => {/* swallow error */});
-          });
-        }
-      });
+      sendMessageToAllTabs(message);
 
   } else if (message == "soundchanged") {
         // Forward the message to Content Script
         console.log("Sound change message received");
-        chrome.tabs.query({}, function(tabs) {
-          if (tabs.length > 0){
-            tabs.forEach(function(tab) {
-                chrome.tabs.sendMessage(tab.id, message, () => {/* swallow error */});
-            });
-          }
-        });
+        sendMessageToAllTabs(message);
   } else if (message == "errortimeoutchanged") {
         // Forward the message to Content Script
-        chrome.tabs.query({}, function(tabs) {
-          if (tabs.length > 0){
-            tabs.forEach(function(tab) {
-                chrome.tabs.sendMessage(tab.id, message, () => {/* swallow error */});
-            });
-          }
-        });
+        sendMessageToAllTabs(message);
 
   } else if (message == "bookOutContainers") {
         // Forward the message to Content Script
-        chrome.tabs.query({}, function(tabs) {
-          if (tabs.length > 0){
-            tabs.forEach(function(tab) {
-                chrome.tabs.sendMessage(tab.id, message, () => {/* swallow error */});
-            });
-          }
-        });
+        sendMessageToAllTabs(message);
   } else if (message == "detailDelete") {
         // Forward the message to Content Script
-        chrome.tabs.query({}, function(tabs) {
-          if (tabs.length > 0){
-            tabs.forEach(function(tab) {
-                chrome.tabs.sendMessage(tab.id, message, () => {/* swallow error */});
-            });
-          }
-        });
+        sendMessageToAllTabs(message);
   } else if (message == "nestedTotals") {
     // Forward the message to Content Script
-    chrome.tabs.query({}, function(tabs) {
-      if (tabs.length > 0){
-        tabs.forEach(function(tab) {
-            chrome.tabs.sendMessage(tab.id, message, () => {/* swallow error */});
-        });
-      }
-    });
+    sendMessageToAllTabs(message);
 
   } else if (message.messageType === "autocheckinreport") {
         // response regarding auto-checkin of items
 
         // Forward the message to all tabs
-        chrome.tabs.query({}, function(tabs) {
-          if (tabs.length > 0){
-            tabs.forEach(function(tab) {
-                chrome.tabs.sendMessage(tab.id, message, () => {/* swallow error */});
-            });
-          }
-        });
+        sendMessageToAllTabs(message);
 
   } else if (message.messageType === "getPOsFor") {
           purchaseOrderScrape(message.supplier);
@@ -193,13 +138,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     // response regarding scraping of POs
 
     // Forward the message to all tabs
-    chrome.tabs.query({}, function(tabs) {
-      if (tabs.length > 0){
-        tabs.forEach(function(tab) {
-            chrome.tabs.sendMessage(tab.id, message, () => {/* swallow error */});
-        });
-      }
-    });
+    sendMessageToAllTabs(message);
 
 
   } else {
@@ -1320,21 +1259,3 @@ async function availabilityScrapeNonDom(opp, start, end){
       
 }
 
-chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (msg.action === 'speak') {
-    chrome.tts.speak(msg.text, {
-      enqueue: false,         // whether to wait for any ongoing speech to finish
-      rate: 1.0,              // 0.1–10
-      pitch: 1.0,             // 0–2
-      volume: 1.0,            // 0–1
-      lang: 'en-GB',          // BCP-47 language tag
-      voiceName: ''           // get available voices via chrome.tts.getVoices()
-    }, () => {
-      if (chrome.runtime.lastError)
-        console.error(chrome.runtime.lastError.message);
-      else
-        sendResponse({spoken: true});
-    });
-    return true; // indicates we’ll call sendResponse asynchronously
-  }
-});

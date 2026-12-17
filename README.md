@@ -1,4 +1,4 @@
-# currentRMS-helper 2.0.13
+# currentRMS-helper 2.0.15
 This is a Chrome extension to add functionality to the CurrentRMS web interface. It was created out of our frustration waiting on "quality of life" modifications to make the user experience better. Since making it available online, I've been blown away by how many users and businesses have started using it on a daily basis. I'm really grateful to the many users who have contributed ideas, or pointed out bugs with the extension.
 
 The extension is free to all, but as a few people have asked, if you really want to [buy me a cup of coffee / tea / beer](https://paypal.me/garethrisdale) you can use this link.
@@ -9,6 +9,8 @@ The extension is free to all, but as a few people have asked, if you really want
 ## Compatibility
 
 Aside from the Chrome Desktop Browser, users have successfully used this extension in Opera, and Android via Kiwi. In theory, any Chromium based browser should work.
+
+There is now an initial desktop Safari porting path for personal use. See [SAFARI.md](/SAFARI.md) for the conversion steps and current limitations.
 
 
 ## Installation
@@ -35,6 +37,12 @@ For a full list of the extension's features, check out the [Features.md](/Featur
 
 
 ## New Featur
+- CHANGED: 2.0.15 - Removed text-to-speech support to simplify Safari desktop compatibility.
+
+- CHANGED: 2.0.15 - The extension popup now uses bundled local CSS instead of a remote stylesheet, which is friendlier to Safari extension packaging.
+
+- CHANGED: 2.0.15 - Removed the service worker keep-alive hack and cleaned up tab message forwarding for better cross-browser behavior.
+
 - FIXED: 2.0.13 - Warehouse notes editing was broken (issue 134).
 
 - FIXED: 2.0.13 - Editing chargable days of Service items was broken.

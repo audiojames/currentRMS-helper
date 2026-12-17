@@ -179,11 +179,7 @@ CurrentRMS Helper
     
     
     helperTestCog.onclick = function (event) {
-      chrome.runtime.sendMessage({action: 'speak', text: 'Testing 1 2 3!'}, response => {
-        if (response?.spoken) {
-          console.log('Speech complete');
-        }
-      });
+      console.log("Speech test removed for Safari compatibility.");
       //window.postMessage(
 			//	{ source: 'extension', payload: {messageType: "AjaxTest"}},
 			//);
